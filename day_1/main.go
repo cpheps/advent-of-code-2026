@@ -25,8 +25,11 @@ func main() {
 		log.Fatal("not enough inputs")
 	}
 
-	result := pairs[0].Val * pairs[1].Val * pairs[2].Val
-	log.Println("result:", result)
+	mostCommonResult := getMostCommon(pairs)
+	log.Println("most common result:", mostCommonResult)
+
+	leastCommonResult := getLeastCommon(pairs)
+	log.Println("least common result:", leastCommonResult)
 }
 
 func readInput(inputFileName string) (map[int]int, error) {
@@ -72,4 +75,13 @@ func formatInputs(inputs map[int]int) []inputPair {
 	})
 
 	return pairs
+}
+
+func getMostCommon(pairs []inputPair) int {
+	return pairs[0].Val * pairs[1].Val * pairs[2].Val
+}
+
+func getLeastCommon(pairs []inputPair) int {
+	numInputs := len(pairs)
+	return pairs[numInputs-1].Val * pairs[numInputs-2].Val * pairs[numInputs-3].Val
 }
