@@ -46,3 +46,34 @@ func Test_getTraversalDistance(t *testing.T) {
 		})
 	}
 }
+
+func Test_constructLongestPath(t *testing.T) {
+	testCases := []struct {
+		name     string
+		input    []rune
+		expected []rune
+	}{
+		{
+			name:     "One",
+			input:    []rune("vrvbvg"),
+			expected: []rune("rvvvbg"),
+		},
+		{
+			name:     "Two",
+			input:    []rune("groovyyoyo"),
+			expected: []rune("rvgyyyoooo"),
+		},
+		{
+			name:     "Three",
+			input:    []rune("roygbvroygbvroygbv"),
+			expected: []rune("rrrvvvbbbgggyyyooo"),
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			actual := constructLongestPath(tc.input)
+			require.Equal(t, tc.expected, actual)
+		})
+	}
+}

@@ -1,15 +1,16 @@
 package main
 
 import (
-	"bytes"
 	"fmt"
 	"log"
 	"os"
 	"slices"
+	"strings"
 )
 
 const (
 	inputFileName = "input.txt"
+	baseStep      = 'r'
 )
 
 func main() {
@@ -18,13 +19,12 @@ func main() {
 		log.Fatalln("failed to read input:", err)
 	}
 
-	currentSpot, distance := 'r', 0
-	for _, nextSpot := range path {
-		distance += getTraversalDistance(currentSpot, nextSpot)
-		currentSpot = nextSpot
-	}
+	firstDistance := calculatePathDistance(path)
+	log.Println("First Distance:", firstDistance)
 
-	log.Println("Distance:", distance)
+	longestPath := constructLongestPath(path)
+	longestDistance := calculatePathDistance(longestPath)
+	log.Println("Longest Distance:", longestDistance)
 }
 
 func readInput(inputFileName string) ([]rune, error) {
@@ -33,7 +33,18 @@ func readInput(inputFileName string) ([]rune, error) {
 		return nil, fmt.Errorf("read file: %w", err)
 	}
 
-	return bytes.Runes(data), nil
+	// trim whitespace
+	cleanString := strings.TrimSpace(string(data))
+	return []rune(cleanString), nil
+}
+
+func calculatePathDistance(path []rune) int {
+	currentSpot, distance := baseStep, 0
+	for _, nextSpot := range path {
+		distance += getTraversalDistance(currentSpot, nextSpot)
+		currentSpot = nextSpot
+	}
+	return distance
 }
 
 var pattern = []rune{'r', 'o', 'y', 'g', 'b', 'v'}
@@ -56,4 +67,38 @@ func getTraversalDistance(currentSpot, targetSpot rune) int {
 		distance += patternLen
 	}
 	return distance
+}
+
+func constructLongestPath(basePath []rune) []rune {
+	// Construct a count of each color in the path
+	colorCount := make(map[rune]int, 6)
+	for _, color := range basePath {
+		colorCount[color]++
+	}
+
+	longestPath := make([]rune, len(basePath))
+	currentColor := baseStep
+	stepCount := colorCount[currentColor]
+
+	for i := 0; i < len(longestPath); {
+		for range stepCount {
+			longestPath[i] = currentColor
+			i++
+			delete(colorCount, currentColor)
+		}
+
+		// Find next color
+		currentIndex := slices.Index(pattern, currentColor)
+		for j := 5; j > 0; j-- {
+			nextIndex := (currentIndex + j) % patternLen
+			nextColor := pattern[nextIndex]
+			if count, ok := colorCount[nextColor]; ok {
+				currentColor = nextColor
+				stepCount = count
+				break
+			}
+		}
+	}
+
+	return longestPath
 }
